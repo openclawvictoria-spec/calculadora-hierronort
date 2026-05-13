@@ -4,7 +4,7 @@
   "description": "Calculadora de cotizaciones para ferretería siderúrgica",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a0a",
+  "background_color": "#f5f0f0",
   "theme_color": "#d01010",
   "orientation": "portrait-primary",
   "icons": [
