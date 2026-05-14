@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#d01010">
-    <title>HN Cotizador Siderúrgico</title>
+    <title>HIERRONORT - Cotizador Siderúrgico</title>
     <link rel="manifest" href="manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -113,6 +113,48 @@
             color: white;
             border-color: var(--red);
             box-shadow: 0 0 15px rgba(208, 16, 16, 0.3);
+        }
+
+        /* LISTADITO snackbar pill */
+        .snackbar-bar {
+            padding: 0.75rem 1rem;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            overflow-x: auto;
+        }
+
+        .snackbar-label {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            white-space: nowrap;
+        }
+
+        .listadito-pill {
+            padding: 0.5rem 1.25rem;
+            background: #1a1a1a;
+            border: 2px solid #1a1a1a;
+            border-radius: 20px;
+            color: #fff;
+            font-size: 0.875rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            font-family: 'Roboto Mono', monospace;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .listadito-pill.active {
+            background: var(--red);
+            border-color: var(--red);
+            box-shadow: 0 0 15px rgba(208, 16, 16, 0.4);
         }
 
         /* Discount Control */
@@ -603,11 +645,16 @@
 </head>
 <body>
     <div class="header">
-        <div class="logo">HN</div>
+        <div class="logo">HIERRONORT</div>
     </div>
 
     <div class="search-section">
         <input type="text" class="search-input" id="searchInput" placeholder="Buscar por código o nombre...">
+    </div>
+
+    <div class="snackbar-bar" id="snackbarBar">
+        <span class="snackbar-label">LISTADO</span>
+        <div class="listadito-pill active" id="listaditoPill" onclick="toggleListadito()">📋 LISTADITO</div>
     </div>
 
     <div class="families" id="familiesContainer"></div>
@@ -697,8 +744,9 @@
         let cart = [];
         let currentDiscount = 30;
         let families = new Set();
-        const defaultFamilies = ['ADN4', 'ADN6', 'ADN8', 'ADN10', 'ADN12', 'ADN16', 'ALN14', 'ALN16', 'CPP2', 'CPP212'];
-        let activeFilters = new Set(defaultFamilies);
+        const listaditoCodes = ['ADN4','ADN6','ADN8','ADN10','ADN12','ADN16','ALN14','ALN16','CPP2','CPP212'];
+        let activeFilters = new Set();
+        let listaditoActive = true;
 
         // Register Service Worker
         if ('serviceWorker' in navigator) {
@@ -768,6 +816,17 @@
             return result;
         }
 
+        function toggleListadito() {
+            listaditoActive = !listaditoActive;
+            const pill = document.getElementById('listaditoPill');
+            if (listaditoActive) {
+                pill.classList.add('active');
+            } else {
+                pill.classList.remove('active');
+            }
+            renderProducts();
+        }
+
         function renderFamilies() {
             const container = document.getElementById('familiesContainer');
             const sortedFamilies = Array.from(families).sort();
@@ -793,11 +852,12 @@
         function renderProducts() {
             const searchTerm = document.getElementById('searchInput').value.toLowerCase();
             const filtered = products.filter(p => {
-                const matchesSearch = !searchTerm || 
-                    p.Codigo.toLowerCase().includes(searchTerm) || 
+                const matchesSearch = !searchTerm ||
+                    p.Codigo.toLowerCase().includes(searchTerm) ||
                     p.Nombre.toLowerCase().includes(searchTerm);
                 const matchesFamily = activeFilters.size === 0 || activeFilters.has(p.FamiliaSlug);
-                return matchesSearch && matchesFamily;
+                const matchesListadito = !listaditoActive || listaditoCodes.includes(p.Codigo);
+                return matchesSearch && matchesFamily && matchesListadito;
             });
 
             const container = document.getElementById('productsContainer');
